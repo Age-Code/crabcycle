@@ -31,7 +31,15 @@
 
 ### 기반 코드
 
-이 저장소의 코드는 2026년 봄학기 캡스톤 디자인 2 프로젝트 **GreenLink**(IoT 기반 식물 성장 서비스)에서 출발했습니다. 그래서 모듈 폴더(`greenlink_*`), 환경변수(`GREENLINK_*`), 운영 주소에는 GreenLink 이름이 그대로 남아 있습니다. 이름을 바꾸면 빌드·배포 설정이 함께 바뀌어야 하므로 현재는 유지하고 있습니다.
+이 저장소의 코드는 2026년 봄학기 캡스톤 디자인 2 프로젝트 **GreenLink**(IoT 기반 식물 성장 서비스)에서 출발했습니다. 모듈 폴더는 `crabcycle_*`로 바꿨지만, 코드 안의 식별자에는 GreenLink 이름이 남아 있습니다. 이름을 바꾸면 운영 중인 서버·장치의 설정을 함께 바꿔야 해서 그대로 두었습니다.
+
+| 남아 있는 이름 | 위치 |
+|---|---|
+| `com.greenlink.greenlink` | 백엔드 Java 패키지 |
+| `GREENLINK_*` | 환경변수 (`.env`, `greenlink.env`) |
+| `greenlink-*.service` | Raspberry Pi systemd 서비스 |
+| `greenlink.likepigs.shop` | 운영 주소 |
+| 앱·관리자 화면의 `GreenLink` 표기 | Flutter 앱, Thymeleaf 템플릿 |
 
 GreenLink에서 물려받은 기능(반려식물 등록, 출석·퀘스트, 도감 등)은 코드에 그대로 있으며, 크랩사이클에 맞춘 기능은 아래 [구현 현황](#-구현-현황)에 구분해 적었습니다.
 
@@ -175,14 +183,12 @@ flowchart TD
 
 본 저장소는 **4개 모듈을 단일 모노레포(monorepo)** 로 관리합니다. 각 모듈은 독립적으로 빌드·실행 가능합니다.
 
-> 폴더 이름의 `greenlink_` 접두사는 기반 코드의 이름을 유지한 것입니다.
-
 ```text
 crabcycle/
-├── greenlink_back/      # Spring Boot 백엔드 (REST API, 인증, JPA, 관리자 웹)
-├── greenlink_front/     # Flutter 앱 (사용자용 모바일 UI)
-├── greenlink_esp/       # ESP32 펌웨어 (토양수분 센서)
-├── greenlink_pi/        # Raspberry Pi (환경센서, 카메라, 릴레이 제어)
+├── crabcycle_back/      # Spring Boot 백엔드 (REST API, 인증, JPA, 관리자 웹)
+├── crabcycle_front/     # Flutter 앱 (사용자용 모바일 UI)
+├── crabcycle_esp/       # ESP32 펌웨어 (토양수분 센서)
+├── crabcycle_pi/        # Raspberry Pi (환경센서, 카메라, 릴레이 제어)
 ├── scripts/             # 운영 스크립트 (IoT 초기 구성)
 └── docs/                # 기준 문서, 시스템 다이어그램, 판넬 자료
 ```
@@ -221,7 +227,7 @@ crabcycle/
 ### 1. Backend (Spring Boot)
 
 ```bash
-cd greenlink_back
+cd crabcycle_back
 ./gradlew bootRun       # 개발 서버 실행
 ./gradlew test          # 테스트
 ./gradlew build         # JAR 빌드
@@ -236,7 +242,7 @@ cd greenlink_back
 ### 2. Frontend (Flutter)
 
 ```bash
-cd greenlink_front
+cd crabcycle_front
 flutter pub get
 flutter run             # 디바이스/에뮬레이터 실행
 flutter build apk       # Android 빌드
@@ -248,7 +254,7 @@ flutter build ios       # iOS 빌드
 ### 3. ESP32 (PlatformIO)
 
 ```bash
-cd greenlink_esp
+cd crabcycle_esp
 pio run                 # 빌드
 pio run -t upload       # 보드에 업로드
 pio device monitor      # 시리얼 모니터
@@ -259,7 +265,7 @@ pio device monitor      # 시리얼 모니터
 ### 4. Raspberry Pi
 
 ```bash
-cd greenlink_pi
+cd crabcycle_pi
 python3 -m venv .venv
 source .venv/bin/activate
 # 필요 패키지 설치 (RPi.GPIO, picamera2, adafruit_dht 등)
@@ -274,7 +280,7 @@ python3 stream_server.py
 python3 command_worker.py
 ```
 
-**필요 설정**: 서버 endpoint, 장치 키, 펌프 GPIO(`GREENLINK_PUMP_GPIO`, 기본 22). 재배기 1대에 식물 1개를 기준으로 하며 카메라는 전체 화면을 사용합니다. 식물 ID(`GREENLINK_USER_PLANT_ID`)는 선택이며, 비워 두면 Backend가 재배기에 연결된 현재 식물에 사진을 붙입니다. 상시 실행 서비스는 `greenlink_pi/systemd/`, 주기 작업은 `crontab.example`을 사용합니다. (`greenlink.env.example` 참고)
+**필요 설정**: 서버 endpoint, 장치 키, 펌프 GPIO(`GREENLINK_PUMP_GPIO`, 기본 22). 재배기 1대에 식물 1개를 기준으로 하며 카메라는 전체 화면을 사용합니다. 식물 ID(`GREENLINK_USER_PLANT_ID`)는 선택이며, 비워 두면 Backend가 재배기에 연결된 현재 식물에 사진을 붙입니다. 상시 실행 서비스는 `crabcycle_pi/systemd/`, 주기 작업은 `crontab.example`을 사용합니다. (`greenlink.env.example` 참고)
 
 **배선**: 센서·릴레이·펌프·LED를 몇 번 핀에 꽂는지는 [하드웨어 연결 가이드](./docs/HARDWARE_WIRING.md)를 따릅니다.
 
@@ -352,7 +358,7 @@ python3 command_worker.py
 
 ## 📄 문서
 
-자세한 기술 문서는 `docs/` 폴더를 참고하세요. 문서는 기반 코드인 GreenLink 기준으로 작성되어 있습니다.
+자세한 기술 문서는 `docs/` 폴더를 참고하세요. 문서 속 코드 인용에는 기반 코드(GreenLink)의 식별자가 그대로 나옵니다.
 
 - 📐 [시스템 개요](./docs/PROJECT_OVERVIEW.md)
 - 🟢 [백엔드 분석](./docs/BACKEND.md)

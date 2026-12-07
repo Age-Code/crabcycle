@@ -1,10 +1,12 @@
 # Backend 코드 분석
 
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
+
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
 ## 분석 범위와 역할
 
-`greenlink_back/`는 GreenLink의 중앙 API 서버입니다. 회원과 식물 육성 데이터를 관리하고, ESP 및 Raspberry Pi가 올리는 센서/이미지 데이터를 저장하며, 장치 제어 명령과 자동화 판단을 담당합니다. Ubuntu AI 작업자가 처리한 식물 이미지 결과도 이 서버에 다시 연결됩니다.
+`crabcycle_back/`는 CrabCycle의 중앙 API 서버입니다. 회원과 식물 육성 데이터를 관리하고, ESP 및 Raspberry Pi가 올리는 센서/이미지 데이터를 저장하며, 장치 제어 명령과 자동화 판단을 담당합니다. Ubuntu AI 작업자가 처리한 식물 이미지 결과도 이 서버에 다시 연결됩니다.
 
 이 문서는 실제 Java 소스, Gradle 설정, 리소스 설정, 템플릿 및 테스트를 확인하여 작성했습니다. 현행 분석 본문은 2026-07-24 기준이며, 비밀키, 장치 키, 외부 호스트 주소 등은 값 자체를 기록하지 않습니다.
 
@@ -26,7 +28,7 @@
 생성 산출물 및 외부 테마 파일은 축약 표시했습니다.
 
 ```text
-greenlink_back/
+crabcycle_back/
 ├── build.gradle
 ├── settings.gradle
 ├── gradlew
@@ -168,7 +170,7 @@ greenlink_back/
 Gradle Wrapper와 Java 17을 사용하는 실행 방식이 코드에서 확인됩니다.
 
 ```bash
-cd greenlink_back
+cd crabcycle_back
 ./gradlew bootRun
 ./gradlew test
 ./gradlew build

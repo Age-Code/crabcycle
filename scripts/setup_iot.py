@@ -9,7 +9,7 @@ Raspberry Pi / ESP32 설정 파일을 만든다. 표준 라이브러리만 사�
 
 - 관리자 계정은 루트 .env의 GREENLINK_BOOTSTRAP_ADMIN_EMAIL/PASSWORD를 읽거나
   GREENLINK_ADMIN_EMAIL/GREENLINK_ADMIN_PASSWORD 환경변수로 넘긴다.
-- 생성 파일(모두 .gitignore 대상): greenlink_pi/greenlink.env, greenlink_esp/secrets.ini
+- 생성 파일(모두 .gitignore 대상): crabcycle_pi/greenlink.env, crabcycle_esp/secrets.ini
 - 이미 있는 재배 공간·장치는 이름으로 찾아 재사용하므로 여러 번 실행해도 중복 등록되지 않는다.
   장치 키는 처음 등록할 때만 만들어지므로, 기존 장치를 재사용하면 설정 파일을 건드리지 않는다.
 """
@@ -154,7 +154,7 @@ def main():
     esp_key = device_keys.get(ESP_DEVICE_NAME)
 
     if pi_key:
-        write_private(ROOT / "greenlink_pi" / "greenlink.env", "\n".join([
+        write_private(ROOT / "crabcycle_pi" / "greenlink.env", "\n".join([
             "# setup_iot.py가 생성 — 커밋 금지",
             f"GREENLINK_BASE_URL={args.base_url}",
             f"GREENLINK_DEVICE_KEY={pi_key}",
@@ -163,7 +163,7 @@ def main():
             "",
         ]), True)
     if esp_key:
-        write_private(ROOT / "greenlink_esp" / "secrets.ini", "\n".join([
+        write_private(ROOT / "crabcycle_esp" / "secrets.ini", "\n".join([
             "; setup_iot.py가 생성 — 커밋 금지. Wi-Fi와 보정값을 채운 뒤 빌드한다.",
             "[secrets]",
             "build_flags =",

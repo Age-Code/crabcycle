@@ -1,4 +1,6 @@
-# GreenLink 15가지 관점 점검 (2026-11-07)
+# CrabCycle 15가지 관점 점검 (2026-11-07)
+
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
 
 **범위**: 백엔드, Flutter 앱, Raspberry Pi, ESP32, 배포 구성 전체
 
@@ -28,7 +30,7 @@
 | 8 | 비즈니스 규칙 | **자동 급수도 사용자의 "물 주기" 퀘스트 진행도를 올려**, 사용자가 아무것도 하지 않아도 퀘스트가 완료됐습니다. | ✅ 자동화가 만든 급수 명령은 퀘스트 진행에서 제외합니다. |
 | 9 | 개인정보·로그 | 앱이 로그인·가입 때 이메일과 닉네임을 로그로 남겼습니다. `debugPrint`는 릴리스 빌드에서도 출력됩니다. | ✅ 이메일·닉네임 로그를 제거했고, 릴리스 빌드에서는 `debugPrint`를 끕니다. |
 | 10 | 오류 처리 | 관리자 폼 검증, IoT 화면의 일시 오류 처리는 이전 작업에서 개선했습니다. | ✅ 429(요청 과다) 응답을 공통 형식(`ApiResponse`)으로 추가했습니다. |
-| 11 | 운영 | Docker 로그 크기 제한이 없었고, DB 백업 절차와 Pi 로그 정리도 없었습니다. | ✅ compose에 로그 크기 제한(10MB×3)을 걸고, `scripts/backup_db.sh`(gzip, 14일 보관)와 `greenlink_pi/logrotate.conf`를 추가했습니다. |
+| 11 | 운영 | Docker 로그 크기 제한이 없었고, DB 백업 절차와 Pi 로그 정리도 없었습니다. | ✅ compose에 로그 크기 제한(10MB×3)을 걸고, `scripts/backup_db.sh`(gzip, 14일 보관)와 `crabcycle_pi/logrotate.conf`를 추가했습니다. |
 | 12 | DB 스키마 관리 | `ddl-auto=update`이고 마이그레이션 도구가 없습니다. 이번 변경에는 컬럼 추가가 없어 기존 DB에 그대로 배포할 수 있습니다. | ⚠️ 스키마가 바뀌기 시작하면 Flyway를 도입하고 운영은 `JPA_DDL_AUTO=validate`로 바꾸는 것을 권장합니다. |
 | 13 | 테스트·CI | 테스트는 있었지만 자동 실행(CI)이 없었습니다. | ✅ `.github/workflows/ci.yml`을 추가했습니다. 백엔드(JDK 17), Flutter(analyze·test), Pi(unittest)를 푸시·PR마다 실행합니다. |
 | 14 | 앱 배포 준비 | 패키지명이 `com.example.front`이고 릴리스 빌드도 debug 키로 서명합니다. 토큰은 SharedPreferences에 평문 저장하며 refresh token이 없습니다(24시간 후 재로그인). | ⚠️ 스토어 배포 전에 패키지명 확정, 업로드 키 생성, Google 로그인 SHA-1 재등록이 필요합니다. 토큰은 `flutter_secure_storage`로 옮기는 것을 권장합니다. |

@@ -1,19 +1,21 @@
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
-# GreenLink API 명세서
+# CrabCycle API 명세서
+
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
 
 ## 1. 문서 목적과 기준
 
-이 문서는 GreenLink 소스 코드에 현재 구현되어 있는 HTTP 인터페이스를 기준으로 작성한 API 명세서입니다. 현행 계약 기준일은 2026-07-24이며, 주요 근거는 다음 파일군입니다.
+이 문서는 CrabCycle 소스 코드에 현재 구현되어 있는 HTTP 인터페이스를 기준으로 작성한 API 명세서입니다. 현행 계약 기준일은 2026-07-24이며, 주요 근거는 다음 파일군입니다.
 
 | 영역 | 확인 근거 |
 | --- | --- |
-| Backend REST API | `greenlink_back/src/main/java/com/greenlink/greenlink/controller/**` |
-| Backend 요청/응답 구조 | `greenlink_back/src/main/java/com/greenlink/greenlink/dto/**` |
+| Backend REST API | `crabcycle_back/src/main/java/com/greenlink/greenlink/controller/**` |
+| Backend 요청/응답 구조 | `crabcycle_back/src/main/java/com/greenlink/greenlink/dto/**` |
 | 인증/접근 정책 | `SecurityConfig.java`, `JwtAuthenticationFilter.java`, `IotDeviceDataService.java`, `IotCommandService.java` |
-| Flutter 호출 계약 | `greenlink_front/lib/core/constants/api_paths.dart`, `lib/services/**` |
-| Pi 장치 호출 계약 | `greenlink_pi/api_client.py`, `sensor_uploader.py`, `uploader.py`, `ai_trigger.py` |
-| 영상 Stream API | `greenlink_pi/stream_server.py` |
+| Flutter 호출 계약 | `crabcycle_front/lib/core/constants/api_paths.dart`, `lib/services/**` |
+| Pi 장치 호출 계약 | `crabcycle_pi/api_client.py`, `sensor_uploader.py`, `uploader.py`, `ai_trigger.py` |
+| 영상 Stream API | `crabcycle_pi/stream_server.py` |
 
 문서의 endpoint는 경로만 표기합니다. 코드에 포함된 외부 서버 주소, 장치 키, JWT 설정, 앱/OAuth 키 및 클라우드 자격 증명 값은 의도적으로 기록하지 않습니다.
 
@@ -487,7 +489,7 @@ stateDiagram-v2
 
 ## 12. 정리 요약
 
-GreenLink의 중심 API는 Spring Backend가 제공하며, Flutter는 JWT API를, ESP와 Pi는 장치 키 API를, (AI Worker callback API는 제거됨)를 사용합니다. Pi는 별도의 MJPEG stream과 AI 작업 trigger 역할도 맡습니다.
+CrabCycle의 중심 API는 Spring Backend가 제공하며, Flutter는 JWT API를, ESP와 Pi는 장치 키 API를, (AI Worker callback API는 제거됨)를 사용합니다. Pi는 별도의 MJPEG stream과 AI 작업 trigger 역할도 맡습니다.
 
 운영 보안 측면에서는 장치 키 저장/회전 정책, secret 외부화, 카메라 영상 접근 통제가 핵심 확인 사항입니다.
 

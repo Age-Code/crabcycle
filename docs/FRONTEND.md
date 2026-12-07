@@ -1,10 +1,12 @@
 # Frontend 코드 분석
 
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
+
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
 ## 분석 범위와 역할
 
-`greenlink_front/`는 Flutter 기반 사용자 애플리케이션입니다. 로그인 후 홈, 인벤토리, 컬렉션, 퀘스트/출석, 식물 상세와 IoT 제어 화면을 제공하고, HTTP API로 백엔드에 접근합니다. 또한 Raspberry Pi의 MJPEG 영상 스트림을 직접 재생합니다.
+`crabcycle_front/`는 Flutter 기반 사용자 애플리케이션입니다. 로그인 후 홈, 인벤토리, 컬렉션, 퀘스트/출석, 식물 상세와 IoT 제어 화면을 제공하고, HTTP API로 백엔드에 접근합니다. 또한 Raspberry Pi의 MJPEG 영상 스트림을 직접 재생합니다.
 
 이 문서는 `lib/`, `test/`, 플랫폼 설정 및 `pubspec.yaml`을 확인하여 작성했습니다. 소스에 포함된 앱 키, OAuth 설정값, 서버 호스트 등 민감하거나 운영 식별이 가능한 값은 문서에 기록하지 않습니다.
 
@@ -35,7 +37,7 @@
 ## 전체 폴더 및 파일 구조
 
 ```text
-greenlink_front/
+crabcycle_front/
 ├── pubspec.yaml
 ├── pubspec.lock
 ├── analysis_options.yaml
@@ -140,7 +142,7 @@ greenlink_front/
 ### 확인된 실행 및 빌드 명령
 
 ```bash
-cd greenlink_front
+cd crabcycle_front
 flutter pub get
 flutter run
 flutter analyze

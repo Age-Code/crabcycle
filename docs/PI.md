@@ -1,10 +1,12 @@
 # Raspberry Pi 코드 분석
 
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
+
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
 ## 분석 범위와 Pi의 역할
 
-`greenlink_pi/`는 GreenLink의 현장 게이트웨이이자 액추에이터/카메라 실행 노드입니다. 코드에서 확인되는 역할은 다음 네 가지입니다.
+`crabcycle_pi/`는 CrabCycle의 현장 게이트웨이이자 액추에이터/카메라 실행 노드입니다. 코드에서 확인되는 역할은 다음 네 가지입니다.
 
 1. DHT22와 BH1750 환경 센서를 읽어 백엔드로 전송합니다.
 2. Raspberry Pi 카메라로 식물 영상을 스트리밍하고 정지 이미지를 잘라 백엔드에 업로드합니다.
@@ -44,7 +46,7 @@ ESP 토양 센서 데이터를 Pi가 중계하는 코드는 확인되지 않습�
 ## 전체 파일 구조
 
 ```text
-greenlink_pi/
+crabcycle_pi/
 ├── config.py
 ├── sensor_service.py
 ├── sensor_uploader.py
@@ -172,7 +174,7 @@ flowchart TD
 실제 shell 스크립트는 고정 배포 경로 아래의 가상환경 Python을 사용하고, 표준 출력/오류를 로그 파일에 추가합니다.
 
 ```bash
-cd greenlink_pi
+cd crabcycle_pi
 python sensor_main.py
 python command_worker.py
 python stream_server.py
@@ -2401,7 +2403,7 @@ echo "===== SENSOR CRON END $(date) =====" >> /home/greenlink/greenlink/sensor.l
 
 ## 정리 요약
 
-Raspberry Pi 코드는 GreenLink 현장의 환경 센서, 카메라 영상/사진, 펌프와 조명 실행을 맡는 실행 노드입니다. Pi는 백엔드 명령을 폴링하고 원본 이미지 업로드 후 Ubuntu AI 작업을 직접 요청하지만, ESP 토양 센서의 중계 역할은 하지 않습니다.
+Raspberry Pi 코드는 CrabCycle 현장의 환경 센서, 카메라 영상/사진, 펌프와 조명 실행을 맡는 실행 노드입니다. Pi는 백엔드 명령을 폴링하고 원본 이미지 업로드 후 Ubuntu AI 작업을 직접 요청하지만, ESP 토양 센서의 중계 역할은 하지 않습니다.
 
 현재 운영을 안정화하려면 민감 설정 외부화, 의존성 및 서비스 실행 정의 추가, legacy snapshot 진입점 제거 상태 유지, GPIO 및 AI 요청 실패에 대한 복구 정책이 필요합니다.
 

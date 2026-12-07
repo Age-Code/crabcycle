@@ -510,7 +510,7 @@ class SettingsPage extends StatelessWidget {
                 size: 22,
               ),
               title: Text(
-                'GreenLink',
+                'CrabCycle',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: AppColors.ink,

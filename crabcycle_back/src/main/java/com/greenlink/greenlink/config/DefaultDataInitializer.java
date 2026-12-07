@@ -22,12 +22,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class DefaultDataInitializer implements ApplicationRunner {
 
     // 회원가입 시 지급되는 기본 아이템 — AuthService가 이 이름으로 조회한다.
-    public static final String DEFAULT_SEED_NAME = "바질 씨앗";
+    public static final String DEFAULT_SEED_NAME = "새싹보리 씨앗";
     public static final String DEFAULT_POT_NAME = "기본 화분";
 
-    private static final String DEFAULT_PLANT_NAME = "바질";
-    private static final String DEFAULT_PLANT_CATEGORY = "HERB";
-    private static final int DEFAULT_PLANT_GROWTH_DAYS = 30;
+    // 크랩사이클 재배 장치의 기본 작물 — 새싹보리는 파종 후 7~10일이면 수확한다.
+    public static final String DEFAULT_PLANT_NAME = "새싹보리";
+    private static final String DEFAULT_PLANT_CATEGORY = "SPROUT";
+    private static final int DEFAULT_PLANT_GROWTH_DAYS = 8;
 
     private static final int MIN_ADMIN_PASSWORD_LENGTH = 12;
     private static final String DEFAULT_ADMIN_NICKNAME = "admin";
@@ -69,15 +70,16 @@ public class DefaultDataInitializer implements ApplicationRunner {
         bootstrapAdminIfNeeded();
     }
 
-    // 기본 식물(바질)과 기본 지급 아이템(바질 씨앗, 기본 화분) 생성 — 없을 때만
+    // 기본 식물(새싹보리)과 기본 지급 아이템(새싹보리 씨앗, 기본 화분) 생성 — 없을 때만
+    // 이미 있는 식물·아이템(예: 이전 기본값인 바질)은 건드리지 않는다.
     void seedDefaultItems() {
-        Plant basil = plantRepository.findByNameAndDeletedFalse(DEFAULT_PLANT_NAME)
+        Plant defaultPlant = plantRepository.findByNameAndDeletedFalse(DEFAULT_PLANT_NAME)
                 .orElseGet(() -> {
                     log.info("[BOOTSTRAP] 기본 식물 생성: {}", DEFAULT_PLANT_NAME);
                     return plantRepository.save(Plant.create(
                             DEFAULT_PLANT_NAME,
                             DEFAULT_PLANT_CATEGORY,
-                            "GreenLink 기본 지급 식물",
+                            "CrabCycle 기본 재배 작물",
                             null,
                             DEFAULT_PLANT_GROWTH_DAYS
                     ));
@@ -85,7 +87,7 @@ public class DefaultDataInitializer implements ApplicationRunner {
 
         if (!itemRepository.existsByNameAndDeletedFalse(DEFAULT_SEED_NAME)) {
             log.info("[BOOTSTRAP] 기본 아이템 생성: {}", DEFAULT_SEED_NAME);
-            itemRepository.save(Item.createSeed(DEFAULT_SEED_NAME, "회원가입 기본 지급 씨앗", null, basil));
+            itemRepository.save(Item.createSeed(DEFAULT_SEED_NAME, "회원가입 기본 지급 씨앗", null, defaultPlant));
         }
 
         if (!itemRepository.existsByNameAndDeletedFalse(DEFAULT_POT_NAME)) {

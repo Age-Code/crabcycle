@@ -149,24 +149,24 @@ public class AuthService {
 
     // grant Default Items If Missing 지급
     private List<UserItem> grantDefaultItemsIfMissing(User user) {
-        Item basilSeed = itemRepository.findByNameAndDeletedFalse(DEFAULT_SEED_NAME)
-                .orElseThrow(() -> new IllegalStateException("기본 지급 아이템인 바질 씨앗이 등록되어 있지 않습니다."));
+        Item defaultSeed = itemRepository.findByNameAndDeletedFalse(DEFAULT_SEED_NAME)
+                .orElseThrow(() -> new IllegalStateException("기본 지급 아이템인 " + DEFAULT_SEED_NAME + "이 등록되어 있지 않습니다."));
 
         Item basicPot = itemRepository.findByNameAndDeletedFalse(DEFAULT_POT_NAME)
                 .orElseThrow(() -> new IllegalStateException("기본 지급 아이템인 기본 화분이 등록되어 있지 않습니다."));
 
         List<UserItem> grantedItems = new ArrayList<>();
 
-        boolean hasBasilSeed = userItemRepository.existsByUserAndItemAndDeletedFalse(
+        boolean hasDefaultSeed = userItemRepository.existsByUserAndItemAndDeletedFalse(
                 user,
-                basilSeed
+                defaultSeed
         );
 
-        if (!hasBasilSeed) {
-            UserItem basilSeedItem = userItemRepository.save(
-                    UserItem.createOwned(user, basilSeed)
+        if (!hasDefaultSeed) {
+            UserItem defaultSeedItem = userItemRepository.save(
+                    UserItem.createOwned(user, defaultSeed)
             );
-            grantedItems.add(basilSeedItem);
+            grantedItems.add(defaultSeedItem);
         }
 
         boolean hasBasicPot = userItemRepository.existsByUserAndItemAndDeletedFalse(

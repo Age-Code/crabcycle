@@ -60,7 +60,7 @@ class InventoryCollectionFlowTest {
 
         UserPlantDto.CreateResDto created = userPlantService.createUserPlant(
                 user.getId(),
-                new UserPlantDto.CreateReqDto(seed.getId(), "바질이")
+                new UserPlantDto.CreateReqDto(seed.getId(), "보리")
         );
 
         // 씨앗 필터로 조회해도 수량은 전체 기준으로 계산된다.
@@ -79,22 +79,22 @@ class InventoryCollectionFlowTest {
         assertThat(pot.getUsableCount()).isEqualTo(1);
 
         // 수확 전에는 도감 미수집, 수확 후 수집
-        assertThat(basil(user).isCollected()).isFalse();
+        assertThat(defaultPlant(user).isCollected()).isFalse();
 
         UserPlant plant = userPlantRepository.findById(created.getUserPlantId()).orElseThrow();
         ReflectionTestUtils.setField(plant, "status", UserPlantStatus.HARVESTED);
         ReflectionTestUtils.setField(plant, "harvestedAt", LocalDateTime.now());
         entityManager.flush();
 
-        CollectionDto.ListResDto basil = basil(user);
-        assertThat(basil.isCollected()).isTrue();
-        assertThat(basil.getHarvestCount()).isEqualTo(1);
-        assertThat(basil.getFirstHarvestedAt()).isNotNull();
+        CollectionDto.ListResDto collected = defaultPlant(user);
+        assertThat(collected.isCollected()).isTrue();
+        assertThat(collected.getHarvestCount()).isEqualTo(1);
+        assertThat(collected.getFirstHarvestedAt()).isNotNull();
     }
 
-    private CollectionDto.ListResDto basil(User user) {
+    private CollectionDto.ListResDto defaultPlant(User user) {
         return collectionService.getCollections(user.getId()).stream()
-                .filter(item -> item.getName().equals("바질"))
+                .filter(item -> item.getName().equals(DefaultDataInitializer.DEFAULT_PLANT_NAME))
                 .findFirst()
                 .orElseThrow();
     }

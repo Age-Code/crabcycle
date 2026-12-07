@@ -119,7 +119,7 @@ class AuthServiceTest {
                 .email("social@example.com")
                 .nickname("social-user")
                 .build();
-        Item basilSeed = Item.createPot("바질 씨앗", null, null);
+        Item defaultSeed = Item.createPot("새싹보리 씨앗", null, null);
         Item basicPot = Item.createPot("기본 화분", null, null);
 
         given(userRepository.findByProviderAndProviderIdAndDeletedFalse(
@@ -129,8 +129,8 @@ class AuthServiceTest {
         given(passwordEncoder.encode(anyString())).willReturn("encoded-password");
         given(userRepository.save(any(User.class)))
                 .willAnswer(invocation -> invocation.getArgument(0));
-        given(itemRepository.findByNameAndDeletedFalse("바질 씨앗"))
-                .willReturn(Optional.of(basilSeed));
+        given(itemRepository.findByNameAndDeletedFalse("새싹보리 씨앗"))
+                .willReturn(Optional.of(defaultSeed));
         given(itemRepository.findByNameAndDeletedFalse("기본 화분"))
                 .willReturn(Optional.of(basicPot));
         given(userItemRepository.existsByUserAndItemAndDeletedFalse(any(), any()))

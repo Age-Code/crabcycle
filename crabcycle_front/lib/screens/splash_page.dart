@@ -63,7 +63,7 @@ class _SplashPageState extends State<SplashPage> {
             ),
             const SizedBox(height: 24),
             const Text(
-              'GreenLink',
+              'CrabCycle',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w600,
@@ -73,7 +73,7 @@ class _SplashPageState extends State<SplashPage> {
             ),
             const SizedBox(height: 6),
             const Text(
-              '나만의 반려식물 성장 서비스',
+              '홍게껍질로 키우는 새싹보리 재배 관리',
               style: TextStyle(
                 fontSize: 15,
                 color: AppColors.bodyMuted,

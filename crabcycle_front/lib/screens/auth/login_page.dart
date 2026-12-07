@@ -114,7 +114,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'GreenLink',
+                      'CrabCycle',
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w600,
@@ -124,7 +124,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      '오늘도 식물 친구를 만나러 가볼까요?',
+                      '오늘도 새싹보리를 만나러 가볼까요?',
                       style: TextStyle(fontSize: 15, color: AppColors.bodyMuted),
                     ),
                   ],

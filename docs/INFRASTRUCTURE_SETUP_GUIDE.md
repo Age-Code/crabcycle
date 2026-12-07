@@ -1231,7 +1231,7 @@ sudo systemctl restart greenlink-backend
 
 - SQL init은 `never`.
 - migration/seed 파일이 없다.
-- 회원가입은 정확한 이름의 `바질 씨앗`, `기본 화분`을 DB에서 찾는다.
+- 회원가입은 정확한 이름의 `새싹보리 씨앗`, `기본 화분`을 DB에서 찾는다. (2026-12 이전 버전은 `바질 씨앗`이었다. 서버가 기동할 때 없으면 자동으로 만들어지므로, 아래 수동 SQL은 자동 생성을 끈 경우에만 필요하며 이름을 `새싹보리`/`새싹보리 씨앗`으로 바꿔 써야 한다.)
 - 모든 일반 회원가입은 USER를 만든다.
 - 최초 ADMIN을 만드는 public endpoint나 startup runner가 없다.
 - admin master-data API는 ADMIN JWT가 있어야 호출할 수 있다.

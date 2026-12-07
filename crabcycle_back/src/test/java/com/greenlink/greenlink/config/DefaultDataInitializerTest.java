@@ -2,7 +2,9 @@ package com.greenlink.greenlink.config;
 
 import com.greenlink.greenlink.domain.user.UserRole;
 import com.greenlink.greenlink.dto.AuthDto;
+import com.greenlink.greenlink.domain.plant.Plant;
 import com.greenlink.greenlink.repository.ItemRepository;
+import com.greenlink.greenlink.repository.PlantRepository;
 import com.greenlink.greenlink.repository.UserRepository;
 import com.greenlink.greenlink.service.AuthService;
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,8 @@ class DefaultDataInitializerTest {
     @Autowired
     private ItemRepository itemRepository;
     @Autowired
+    private PlantRepository plantRepository;
+    @Autowired
     private UserRepository userRepository;
     @Autowired
     private AuthService authService;
@@ -40,6 +44,16 @@ class DefaultDataInitializerTest {
                 new AuthDto.LoginReqDto("bootstrap-admin@example.com", "bootstrap-admin-password")
         );
         assertThat(admin.getUser().getRole()).isEqualTo(UserRole.ADMIN.name());
+    }
+
+    @Test
+    void defaultPlantIsBarleySproutWithShortGrowthCycle() {
+        Plant plant = plantRepository.findByNameAndDeletedFalse(DefaultDataInitializer.DEFAULT_PLANT_NAME)
+                .orElseThrow();
+
+        assertThat(plant.getName()).isEqualTo("새싹보리");
+        // 새싹보리는 파종 후 7~10일에 수확한다.
+        assertThat(plant.getGrowthDays()).isBetween(7, 10);
     }
 
     @Test

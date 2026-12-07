@@ -23,3 +23,7 @@ greenlink_ubuntu/outputs/
 
 # 운영 DB 백업 (scripts/backup_db.sh)
 backups/
+
+# IDE 설정
+.idea/
+*.iml

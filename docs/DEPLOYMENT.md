@@ -91,7 +91,7 @@ curl -I https://greenlink.likepigs.shop/api/plants
 
 순서가 중요합니다. 백엔드에 식물이 있어야 장치를 그 식물에 연결할 수 있습니다.
 
-1. **앱에서 식물 심기**: 앱(기본 API 주소가 `https://greenlink.likepigs.shop/api`)으로 실제 사용할 계정에 가입하고, 지급된 바질 씨앗을 심습니다. 식물 상세 화면 또는 관리자 대시보드에서 `userPlantId`를 확인합니다.
+1. **앱에서 식물 심기**: 앱(기본 API 주소가 `https://greenlink.likepigs.shop/api`)으로 실제 사용할 계정에 가입하고, 지급된 새싹보리 씨앗을 심습니다. 식물 상세 화면 또는 관리자 대시보드에서 `userPlantId`를 확인합니다.
 2. **백엔드에 장치 등록 + 설정 파일 생성** (맥, 저장소 루트):
    ```bash
    python3 scripts/setup_iot.py --user-plant-id <userPlantId>

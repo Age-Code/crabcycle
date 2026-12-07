@@ -39,7 +39,6 @@
 | `GREENLINK_*` | 환경변수 (`.env`, `greenlink.env`) |
 | `greenlink-*.service` | Raspberry Pi systemd 서비스 |
 | `greenlink.likepigs.shop` | 운영 주소 |
-| 앱·관리자 화면의 `GreenLink` 표기 | Flutter 앱, Thymeleaf 템플릿 |
 
 GreenLink에서 물려받은 기능(반려식물 등록, 출석·퀘스트, 도감 등)은 코드에 그대로 있으며, 크랩사이클에 맞춘 기능은 아래 [구현 현황](#-구현-현황)에 구분해 적었습니다.
 
@@ -235,7 +234,7 @@ cd crabcycle_back
 
 **필요 설정**: MySQL 접속 정보, JWT secret, OAuth 클라이언트 설정, 사진 저장 폴더(`GREENLINK_IMAGE_DIR`, 기본 `./data/images`). 운영 배포는 [DEPLOYMENT.md](./docs/DEPLOYMENT.md) 참고
 
-**최초 기동**: 빈 DB면 기본 식물(바질)과 가입 지급 아이템(바질 씨앗, 기본 화분)이 자동 생성됩니다. ADMIN이 한 명도 없을 때 `GREENLINK_BOOTSTRAP_ADMIN_EMAIL`·`GREENLINK_BOOTSTRAP_ADMIN_PASSWORD`(12자 이상)를 주면 최초 관리자가 생성되며, 생성 후에는 두 환경변수를 제거합니다.
+**최초 기동**: 빈 DB면 기본 식물(새싹보리, 수확까지 8일)과 가입 지급 아이템(새싹보리 씨앗, 기본 화분)이 자동 생성됩니다. 이미 운영 중인 DB에는 새싹보리와 씨앗이 추가될 뿐, 기존 식물과 아이템은 그대로 남습니다. ADMIN이 한 명도 없을 때 `GREENLINK_BOOTSTRAP_ADMIN_EMAIL`·`GREENLINK_BOOTSTRAP_ADMIN_PASSWORD`(12자 이상)를 주면 최초 관리자가 생성되며, 생성 후에는 두 환경변수를 제거합니다.
 
 마지막 운영 확인 기록은 JAR를 수동 전송한 뒤 `screen` 세션에서 `java -jar`로 실행하는 방식입니다. Backend systemd unit과 자동 복구는 확인되지 않았습니다.
 
@@ -301,13 +300,14 @@ python3 command_worker.py
 | Admin Dashboard | ✅ 구현 완료 | 운영 현황 대시보드, HttpOnly cookie 로그인 |
 | 서버 배포 | ✅ 운영 중 | 학교 서버 Docker + Cloudflare Tunnel (`greenlink.likepigs.shop`) |
 
-### 크랩사이클 전용 기능 (계획)
+### 크랩사이클 전용 기능
 
-아래 항목은 아직 코드에 없으며, 재배 실험 결과를 반영해 추가할 예정입니다.
+재배 실험 결과를 반영해 하나씩 추가하고 있습니다.
 
 | 구분 | 상태 | 비고 |
 |---|---|---|
-| 새싹보리 재배 프로필 | 📝 예정 | 현재 기본 식물은 바질. 7~10일 주기의 새싹보리 프로필 추가 |
+| 새싹보리 기본 작물 | ✅ 구현 완료 | 기본 식물을 새싹보리(수확까지 8일)로, 가입 지급 씨앗을 새싹보리 씨앗으로 변경 |
+| 앱·관리자 화면 표기 | ✅ 구현 완료 | 앱 이름과 화면의 서비스 이름을 CrabCycle로 변경 |
 | 홍게껍질 비료 투입 기록 | 📝 예정 | 투입량(0·10·20·30g)과 투입일을 재배 기록에 연결 |
 | 생육 자동 기록 | 📝 예정 | 지금은 새싹 수를 사람이 세어 기록. 일일 사진으로 대체 |
 | 곰팡이·부패 조기 감지 (AI) | 📝 예정 | 카메라 영상 분류. 물 과다 조건에서 전량 폐기한 실험이 계기 |

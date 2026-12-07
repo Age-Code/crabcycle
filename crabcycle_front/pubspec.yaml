@@ -1,5 +1,5 @@
 name: front
-description: "GreenLink — 앱 속 반려식물과 실제 식물을 연결하는 IoT 식물 성장 앱"
+description: "CrabCycle — 홍게껍질 비료로 키우는 새싹보리 재배 장치의 관찰·제어 앱"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

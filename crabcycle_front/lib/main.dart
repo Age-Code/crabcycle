@@ -51,7 +51,7 @@ class GreenLinkApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'GreenLink',
+      title: 'CrabCycle',
       theme: AppTheme.lightTheme,
       home: SplashPage(),
       debugShowCheckedModeBanner: false,

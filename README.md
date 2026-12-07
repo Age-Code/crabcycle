@@ -190,7 +190,7 @@ crabcycle/
 ├── crabcycle_esp/       # ESP32 펌웨어 (토양수분 센서)
 ├── crabcycle_pi/        # Raspberry Pi (환경센서, 카메라, 릴레이 제어)
 ├── scripts/             # 운영 스크립트 (IoT 초기 구성)
-└── docs/                # 기준 문서, 시스템 다이어그램, 판넬 자료
+└── docs/                # 기술 문서, 발표자료, 판넬
 ```
 
 각 모듈별 상세 구조와 파일 역할은 `docs/` 폴더 내 다음 문서를 참고하세요.
@@ -370,6 +370,11 @@ python3 command_worker.py
 - 🏗️ [신규 인프라 구축·운영 가이드](./docs/INFRASTRUCTURE_SETUP_GUIDE.md)
 - 🔗 [API 명세](./docs/API_SPECIFICATION.md)
 - 📋 [기능 명세](./docs/FUNCTIONAL_SPECIFICATION.md)
+
+### 프로젝트 자료
+
+- 🎤 [발표자료 (본편 15쪽 + 부록 24쪽)](./docs/CrabCycle_발표자료.pdf) — 문제 정의, 해법, 실험 결과, 근거 자료
+- 🖼️ [판넬](./docs/CrabCycle_판넬.pdf) — 전시용 판넬의 축소본 (인쇄용 원본은 용량이 커서 저장소에 넣지 않음)
 
 ---
 

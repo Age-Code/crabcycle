@@ -1,10 +1,12 @@
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
-# GreenLink 기능 명세서
+# CrabCycle 기능 명세서
+
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
 
 ## 1. 문서 목적과 범위
 
-이 문서는 GreenLink 전체 소스에 구현된 기능을 사용자/장치/운영자 관점에서 재구성한 현행 기능 명세서입니다. 현행 기준일은 2026-07-24입니다. 계획된 기능을 추정해 기술하는 것이 아니라, Backend Service와 Domain, Flutter 화면/Service, ESP firmware, Raspberry Pi 실행 코드, Ubuntu AI Worker에서 실제로 확인되는 동작을 기준으로 합니다.
+이 문서는 CrabCycle 전체 소스에 구현된 기능을 사용자/장치/운영자 관점에서 재구성한 현행 기능 명세서입니다. 현행 기준일은 2026-07-24입니다. 계획된 기능을 추정해 기술하는 것이 아니라, Backend Service와 Domain, Flutter 화면/Service, ESP firmware, Raspberry Pi 실행 코드, Ubuntu AI Worker에서 실제로 확인되는 동작을 기준으로 합니다.
 
 | 영역 | 기능 책임 |
 | --- | --- |
@@ -17,7 +19,7 @@ API의 필드와 HTTP 계약은 별도 문서 [API_SPECIFICATION.md](API_SPECIFI
 
 ## 2. 시스템 목적
 
-GreenLink는 사용자가 앱에서 가상 육성 흐름과 실제 식물 재배 데이터를 함께 관리하도록 구성된 시스템입니다. 확인된 핵심 목적은 다음과 같습니다.
+CrabCycle은 사용자가 앱에서 가상 육성 흐름과 실제 식물 재배 데이터를 함께 관리하도록 구성된 시스템입니다. 확인된 핵심 목적은 다음과 같습니다.
 
 * 사용자가 계정을 만들고 씨앗, 화분, 영양제 기반의 식물 육성을 수행합니다.
 * 센서가 측정한 온도, 습도, 조도, 토양 수분을 앱에서 조회합니다.
@@ -114,7 +116,7 @@ flowchart TD
 
 | 항목 | 명세 |
 | --- | --- |
-| 목적 | Kakao 또는 Google 계정으로 인증하고 GreenLink 사용자를 연결/생성합니다. |
+| 목적 | Kakao 또는 Google 계정으로 인증하고 CrabCycle 사용자를 연결/생성합니다. |
 | 입력 | 제공자의 인가 코드, redirect URI |
 | 처리 | 외부 provider 토큰/프로필 획득, provider 식별자로 기존 계정 조회 또는 생성, 신규 계정에는 무작위 UUID 기반 내부 비밀번호 해시 저장, 초기 아이템/업적 보정, JWT 발급 |
 | 출력 | 일반 로그인과 동일한 로그인 응답 |
@@ -496,7 +498,7 @@ Flutter의 `wateringSafetyEnabled` 설정은 Backend `AutomationSetting`에 저�
 | F-ATTEND-01 | `AttendController`, `AttendService` | `attend_page.dart` | - |
 | F-COLL-01 | `CollectionController`, `CollectionService` | collection screens | - |
 | F-IOT-SETUP-01 | `IotSetupController`, `IotSetupService` | 전용 설정 UI 확인되지 않음 | 장치 배포 전제 |
-| F-SENSOR-01 | `IotDeviceDataService` | IoT 표시 | `greenlink_esp/src/main.cpp` |
+| F-SENSOR-01 | `IotDeviceDataService` | IoT 표시 | `crabcycle_esp/src/main.cpp` |
 | F-SENSOR-02 | `IotDeviceDataService` | IoT 표시 | Pi `sensor_service.py`, `sensor_uploader.py` |
 | F-CAMERA-01 | 이미지 저장 서비스 | `MjpegStreamView`, 상세/IoT UI | Pi stream/camera/uploader |
 | F-CONTROL-01 | `IotAppService`, `IotCommandService`, `DeviceCommand` | `iot_status_page.dart` | Pi `command_worker.py`, `relay_control.py` |
@@ -505,7 +507,7 @@ Flutter의 `wateringSafetyEnabled` 설정은 Backend `AutomationSetting`에 저�
 
 ## 20. 정리 요약
 
-GreenLink는 계정과 육성 게임 기능에 물리 센서/제어 및 이미지 AI 처리를 결합한 시스템으로 구현되어 있습니다. 주요 정상 흐름은 회원가입과 식재, ESP/Pi 센서 저장, 앱 모니터링, 수동 또는 자동 명령 생성, Pi GPIO 실행, 사진 업로드와 AI 결과 표시입니다.
+CrabCycle은 계정과 육성 게임 기능에 물리 센서/제어 및 이미지 AI 처리를 결합한 시스템으로 구현되어 있습니다. 주요 정상 흐름은 회원가입과 식재, ESP/Pi 센서 저장, 앱 모니터링, 수동 또는 자동 명령 생성, Pi GPIO 실행, 사진 업로드와 AI 결과 표시입니다.
 
 GAP-01, 02, 04, 05~07의 확인된 기능 연결은 해소되었고 GAP-03은 수동 급수까지 명확히 반영되어 부분 해소 상태입니다. 2026-07-24 검증 기준으로 Backend H2 `test` profile의 17개 테스트와 `bootJar`, Pi duration/정상·실패 worker 테스트 5개, Ubuntu AI Worker의 S3 URL/GetObject 경계 테스트를 포함한 13개 테스트가 통과했습니다. 실제 AWS bucket은 삭제된 상태라 IAM과 live object 호출은 검증하지 못했습니다. 또한 Flutter SDK가 없는 검증 환경에서는 저장소의 Flutter 테스트 13개를 실행하지 못했으므로 SDK가 있는 CI에서 재검증해야 합니다. 운영 전에는 자동 safety의 이중 임계치와 조건 순서, 실제 펌프 유량·중복 실행/고착 복구, 관리자 JWT cookie 정책, 장치 키 소스 노출과 AI Worker `/process`/영상 접근 인증도 계속 관리 대상입니다.
 

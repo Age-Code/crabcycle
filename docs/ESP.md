@@ -1,8 +1,10 @@
 # ESP 코드 분석
 
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
+
 ## 분석 범위와 역할
 
-`greenlink_esp/`는 토양 수분 센서를 읽어 GreenLink 백엔드에 전송하는 ESP32 펌웨어 프로젝트입니다. 실제 코드에서 Raspberry Pi와 통신하는 경로는 확인되지 않으며, ESP가 Wi-Fi를 통해 백엔드의 토양 수분 수집 API를 직접 호출합니다.
+`crabcycle_esp/`는 토양 수분 센서를 읽어 CrabCycle 백엔드에 전송하는 ESP32 펌웨어 프로젝트입니다. 실제 코드에서 Raspberry Pi와 통신하는 경로는 확인되지 않으며, ESP가 Wi-Fi를 통해 백엔드의 토양 수분 수집 API를 직접 호출합니다.
 
 이 문서는 PlatformIO 설정과 `src/main.cpp`를 확인하여 작성했습니다. 소스 파일 안에 Wi-Fi 자격 증명, 장치 인증 키 및 서버 주소 종류의 민감 설정이 하드코딩되어 있으나 실제 값은 문서에 노출하지 않습니다.
 
@@ -21,7 +23,7 @@
 ## 전체 파일 구조
 
 ```text
-greenlink_esp/
+crabcycle_esp/
 ├── platformio.ini
 ├── src/
 │   └── main.cpp
@@ -124,7 +126,7 @@ flowchart TD
 ### 코드상 가능한 명령
 
 ```bash
-cd greenlink_esp
+cd crabcycle_esp
 pio run
 pio run -t upload
 pio device monitor

@@ -1,4 +1,6 @@
-# GreenLink GAP 및 결정사항 재검토
+# CrabCycle GAP 및 결정사항 재검토
+
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
 
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
@@ -112,8 +114,8 @@ GAP-04의 소프트웨어 안전 상한은 구현됐습니다. Backend `DeviceCo
 
 | ID | 기존 내용 | 코드 확인 결과 | 현재 판정 | 영향 | 권장 조치 |
 | --- | --- | --- | --- | --- | --- |
-| GAP-01 | 앱의 IoT sensor refresh API 미구현 | `greenlink_front/lib/services/iot_service.dart`는 `POST /user-plants/{id}/iot/refresh`를 호출한다. `greenlink_back/src/main/java/.../IotAppController.java`에는 `latest`, `images`, `water`, `light/on`, `light/off`만 있고 `refresh` mapping이 없다. | GAP 유지 | 앱의 새로고침 버튼이 서버에서 404/405 계열 실패를 받을 수 있음 | Backend에 refresh endpoint를 추가하거나 Flutter UI/API 호출을 제거 |
-| GAP-02 | Pi `SENSOR_REFRESH` 분기는 있으나 Backend 명령 생성 경로 없음 | `greenlink_pi/command_worker.py`는 `SENSOR_REFRESH`를 처리한다. Backend `CommandType.java`는 `WATER`, `LIGHT_ON`, `LIGHT_OFF`만 가진다. | GAP 유지 | Pi 코드는 존재하지만 서버가 해당 명령을 만들 수 없어 도달 불가능 | `CommandType.SENSOR_REFRESH`, command 생성 service, app endpoint를 함께 추가 |
+| GAP-01 | 앱의 IoT sensor refresh API 미구현 | `crabcycle_front/lib/services/iot_service.dart`는 `POST /user-plants/{id}/iot/refresh`를 호출한다. `crabcycle_back/src/main/java/.../IotAppController.java`에는 `latest`, `images`, `water`, `light/on`, `light/off`만 있고 `refresh` mapping이 없다. | GAP 유지 | 앱의 새로고침 버튼이 서버에서 404/405 계열 실패를 받을 수 있음 | Backend에 refresh endpoint를 추가하거나 Flutter UI/API 호출을 제거 |
+| GAP-02 | Pi `SENSOR_REFRESH` 분기는 있으나 Backend 명령 생성 경로 없음 | `crabcycle_pi/command_worker.py`는 `SENSOR_REFRESH`를 처리한다. Backend `CommandType.java`는 `WATER`, `LIGHT_ON`, `LIGHT_OFF`만 가진다. | GAP 유지 | Pi 코드는 존재하지만 서버가 해당 명령을 만들 수 없어 도달 불가능 | `CommandType.SENSOR_REFRESH`, command 생성 service, app endpoint를 함께 추가 |
 | GAP-03 | `wateringSafetyEnabled` Backend 반영 | `AutomationDto`, `AutomationSetting`, `AutomationService.updateSetting()`에 필드가 있고 수동/자동 급수 차단에 사용된다. | 해소 | 토글 UI가 서버 저장/급수 판단에 반영됨 | 통합 테스트로 계약 유지 |
 | GAP-04 | 급수 지속시간 1초 통일 | `IotAppController` 주석, `DeviceCommand.DEFAULT_WATER_DURATION_SECONDS`, Pi `command_worker.py` fallback 모두 1초다. | 해소 | 실제 펌프 작동 시간 기준이 일치함 | 통합 테스트로 계약 유지 |
 | GAP-05 | WATERING/GROW_PLANT 퀘스트 목표 진행 연결 | `QuestProgressService.increaseProgress()`는 `WATER` 명령 SUCCESS 시 `WATERING`, 수확 성공 시 `HARVEST`와 `GROW_PLANT`에 호출된다. | 해소 | 물주기/성장 기반 퀘스트 진행 가능 | 통합 테스트로 계약 유지 |
@@ -138,12 +140,12 @@ flowchart TD
 
 | 과거/기존 표현 | 이번 확인 결과 | 현재 분류 | 근거 |
 | --- | --- | --- | --- |
-| FCM 푸시 알림, 물 부족/자동 급수 알림 | `pubspec.yaml`과 iOS Pod에는 Firebase/Firebase Messaging 의존성이 있다. 하지만 `lib/`에서 `Firebase.initializeApp`, `FirebaseMessaging`, 토큰 등록, foreground/background handler 사용은 확인되지 않는다. 사용자가 Apple 개발자 계정이 없어 iOS 동작 구현을 하지 않았다고 확인했다. | 미구현 확정 / 의도적 보류 | `greenlink_front/pubspec.yaml`, `greenlink_front/lib/**` 검색 결과 |
+| FCM 푸시 알림, 물 부족/자동 급수 알림 | `pubspec.yaml`과 iOS Pod에는 Firebase/Firebase Messaging 의존성이 있다. 하지만 `lib/`에서 `Firebase.initializeApp`, `FirebaseMessaging`, 토큰 등록, foreground/background handler 사용은 확인되지 않는다. 사용자가 Apple 개발자 계정이 없어 iOS 동작 구현을 하지 않았다고 확인했다. | 미구현 확정 / 의도적 보류 | `crabcycle_front/pubspec.yaml`, `crabcycle_front/lib/**` 검색 결과 |
 | AWS Lightsail 사용 | 저장소에는 Lightsail IaC, 배포 스크립트, 인스턴스 설정 파일이 없다. 사용자가 현재 Ubuntu 서버가 AWS Lightsail이며 Backend와 `greenlink_ubuntu`가 그 서버에서 실행 중이라고 확인했다. | 사용자 운영 확인 | 사용자 확인. 코드상 Lightsail 명시는 없음 |
 | 운영 도메인 + Nginx + Certbot HTTPS 배포 | Frontend API client와 camera stream 설정, Pi stream 응답/설정에는 운영 URL 계열 값이 하드코딩되어 있다. 실제 값은 문서에 재기재하지 않는다. 추가로 사용자가 Lightsail 서버 출력으로 Nginx 실행, 80/443 listen, `greenlink` site enabled, Certbot 인증서, 8080 reverse proxy 설정을 확인했다. | 사용자 운영 확인 | 사용자 제공 `systemctl`, `lsof`, `/etc/nginx/sites-available/greenlink`, `certbot certificates` 결과 |
-| `python3 camera_main.py --plant sunflower` 형태 CLI | `camera_main.py`에는 `argparse` 또는 `sys.argv` 처리가 없다. `run_camera.sh`도 `python3 camera_main.py`만 실행한다. 식물별 처리는 `config.py`의 고정 crop/userPlantId 상수로 수행된다. | 과거 표현 폐기 / 현재 미지원 | `greenlink_pi/camera_main.py`, `greenlink_pi/run_camera.sh` |
-| AI Worker가 구체 IP/포트 사용 | Pi `config.py`와 Ubuntu `process_one.py`에는 Backend/AI Worker 주소가 하드코딩되어 있다. 실제 IP/포트 값은 민감정보로 보아 문서에 쓰지 않는다. | 코드 확인, 보안 개선 필요 | `greenlink_pi/config.py`, `greenlink_ubuntu/process_one.py` |
-| 특정 `growSpaceId`, 특정 식물 `userPlantId` 운영 값 | Pi `config.py`에 식물별 고정 `userPlantId` 상수와 주석이 존재한다. 운영 DB ID이므로 값은 문서에 쓰지 않는다. `growSpaceId` 고정 상수는 Pi 코드에서 확인되지 않고 Backend DTO/API 필드로만 확인된다. | userPlantId는 코드 확인, growSpaceId 운영값은 코드상 미확인 | `greenlink_pi/config.py`, Backend IoT DTO |
+| `python3 camera_main.py --plant sunflower` 형태 CLI | `camera_main.py`에는 `argparse` 또는 `sys.argv` 처리가 없다. `run_camera.sh`도 `python3 camera_main.py`만 실행한다. 식물별 처리는 `config.py`의 고정 crop/userPlantId 상수로 수행된다. | 과거 표현 폐기 / 현재 미지원 | `crabcycle_pi/camera_main.py`, `crabcycle_pi/run_camera.sh` |
+| AI Worker가 구체 IP/포트 사용 | Pi `config.py`와 Ubuntu `process_one.py`에는 Backend/AI Worker 주소가 하드코딩되어 있다. 실제 IP/포트 값은 민감정보로 보아 문서에 쓰지 않는다. | 코드 확인, 보안 개선 필요 | `crabcycle_pi/config.py`, `greenlink_ubuntu/process_one.py` |
+| 특정 `growSpaceId`, 특정 식물 `userPlantId` 운영 값 | Pi `config.py`에 식물별 고정 `userPlantId` 상수와 주석이 존재한다. 운영 DB ID이므로 값은 문서에 쓰지 않는다. `growSpaceId` 고정 상수는 Pi 코드에서 확인되지 않고 Backend DTO/API 필드로만 확인된다. | userPlantId는 코드 확인, growSpaceId 운영값은 코드상 미확인 | `crabcycle_pi/config.py`, Backend IoT DTO |
 | 그림 게시판, 친구 시스템, 다중 사용자 한 식물 공유 | 관련 Controller/Service/Entity/Flutter 화면이 확인되지 않는다. | 폐기/미적용 또는 코드상 미확인 | 전체 코드 검색 |
 | 알파 마스크 합성 방식 | `alpha_composite.py`는 존재하지만 `process_one.py` 활성 경로에서 import/call되지 않는다. `compose_pot.py`는 첫 줄에 잘못된 문자가 있어 현재 그대로는 실행 오류가 난다. | 폐기/미적용 | `greenlink_ubuntu/alpha_composite.py`, `compose_pot.py`, `process_one.py` |
 
@@ -151,7 +153,7 @@ flowchart TD
 
 | 항목 | 현재 코드 기준 결정 | 비고 |
 | --- | --- | --- |
-| ESP32-Pi 연결 방식 | ESP32가 Backend로 직접 HTTP POST한다. Pi가 ESP 데이터를 중계하는 경로는 확인되지 않는다. | `greenlink_esp/src/main.cpp`에서 Backend soil-moisture API로 직접 전송 |
+| ESP32-Pi 연결 방식 | ESP32가 Backend로 직접 HTTP POST한다. Pi가 ESP 데이터를 중계하는 경로는 확인되지 않는다. | `crabcycle_esp/src/main.cpp`에서 Backend soil-moisture API로 직접 전송 |
 | AI 변환 결과 처리 | 활성 경로는 `process_one.py` → `remove_pot.py` → `openai_transform.py` → S3 업로드 → Backend 결과 저장이다. 원본 alpha를 AI 이미지에 다시 씌우는 `alpha_composite.py`는 호출되지 않는다. | `openai_transform.py`는 prompt와 `gpt-image-1.5` edit 호출을 사용한다. 코드상 `background="transparent"` 또는 `output_format="png"` 파라미터는 확인되지 않는다. |
 | 화분 제거 방식 | 학습된 segmentation 모델이 아니라 `rembg` 결과에서 객체 하단 일부를 투명화하는 규칙 기반 처리다. | `remove_pot.py` 원문 기준 `FALLBACK_TRIM_RATIO = 0.24`, `ALPHA_THRESHOLD = 12`, `BOTTOM_PAD_PX = 28` |
 | 자동화 모델 | 별도 ML 학습 스크립트나 dataset은 없다. 최근 센서/급수 데이터를 통계적으로 계산해 추천 기준값과 confidence를 저장한다. | `AutomationLearningService` |
@@ -214,13 +216,13 @@ flowchart TD
 
 | 파일 | 민감정보 종류 | 권장 조치 |
 | --- | --- | --- |
-| `greenlink_back/src/main/resources/application.yaml` | S3 bucket, JWT secret | 환경변수 또는 외부 secret 파일로 이동 |
-| `greenlink_front/lib/main.dart` | Kakao native app key | build flavor 또는 secure config로 분리 |
-| `greenlink_front/lib/services/auth_service.dart` | Kakao redirect URI, Google client id/server client id | 환경별 설정으로 분리 |
-| `greenlink_front/lib/core/network/api_client.dart` | 운영 Backend base URL | flavor/env 설정으로 분리 |
-| `greenlink_front/lib/core/constants/stream_urls.dart` | 운영 camera stream URL | flavor/env 설정으로 분리 |
-| `greenlink_esp/src/main.cpp` | Wi-Fi SSID/password, device key, Backend URL | `secrets.h` 또는 PlatformIO ignored config로 분리 |
-| `greenlink_pi/config.py` | Backend/AI Worker URL, device key, 운영 userPlantId | `.env` 또는 host별 config로 분리 |
+| `crabcycle_back/src/main/resources/application.yaml` | S3 bucket, JWT secret | 환경변수 또는 외부 secret 파일로 이동 |
+| `crabcycle_front/lib/main.dart` | Kakao native app key | build flavor 또는 secure config로 분리 |
+| `crabcycle_front/lib/services/auth_service.dart` | Kakao redirect URI, Google client id/server client id | 환경별 설정으로 분리 |
+| `crabcycle_front/lib/core/network/api_client.dart` | 운영 Backend base URL | flavor/env 설정으로 분리 |
+| `crabcycle_front/lib/core/constants/stream_urls.dart` | 운영 camera stream URL | flavor/env 설정으로 분리 |
+| `crabcycle_esp/src/main.cpp` | Wi-Fi SSID/password, device key, Backend URL | `secrets.h` 또는 PlatformIO ignored config로 분리 |
+| `crabcycle_pi/config.py` | Backend/AI Worker URL, device key, 운영 userPlantId | `.env` 또는 host별 config로 분리 |
 | `greenlink_ubuntu/process_one.py` | Backend URL | 환경변수로 분리 |
 | `greenlink_ubuntu/s3_client.py` | AWS credential 환경변수 사용 | 현재 방식 유지하되 `.env`는 저장소 제외 |
 
@@ -337,7 +339,7 @@ flowchart TD
 | FCM 푸시 알림 | 의존성 또는 일부 준비 단계만 확인 | 수정 필요. 사용자가 Apple 개발자 계정 부재로 FCM을 구현하지 않았다고 확인했다. 코드에서도 Firebase 의존성만 있고 초기화, token 저장, 수신 handler, Backend 발송 흐름은 없다. “일부 준비”보다 “미구현 확정”이 정확하다. | 답변 수정 |
 | 백엔드 자동 알림 호출 | Backend FCM Service/Controller 확인 안 됨 | 맞다. Backend에서 FCM API로 푸시를 발송하는 Service/Controller는 확인되지 않는다. | 답변 유지 |
 | 데이터 ID 예시 | 운영/테스트 데이터 예시이며 고정 기능값이 아님 | 맞다. Pi 코드에는 운영 `userPlantId` 상수류가 있지만 기능 명세에 고정값처럼 쓰면 안 된다. | 답변 유지 |
-| 친구/공유/그림판 기능 | 현재 GreenLink 기능에서 제외 또는 미적용 | 맞다. 해당 도메인의 Controller/Service/Entity/Flutter 화면은 확인되지 않는다. | 답변 유지 |
+| 친구/공유/그림판 기능 | 현재 CrabCycle 기능에서 제외 또는 미적용 | 맞다. 해당 도메인의 Controller/Service/Entity/Flutter 화면은 확인되지 않는다. | 답변 유지 |
 
 ### 10.2 B.3 과거 markdown에는 있으나 현재 기준 문서에는 없는 내용 검토
 
@@ -573,7 +575,7 @@ S3 업로드 기능은 Spring Boot 코드에 존재하고,
 | 로컬 workspace `.github/workflows` | 현재 workspace에서는 확인되지 않음 |
 | 최종 CI/CD 판정 | 자동 CI/CD 미사용 확정 |
 
-현재 GreenLink는 Git/GitHub를 사용해 소스 코드를 관리하지만, 서버 배포는 GitHub Actions, Jenkins, Docker 기반 자동 CI/CD가 아니다. 개발자는 로컬 환경에서 Gradle clean build로 Spring Boot JAR 파일을 생성한 뒤, 생성된 JAR 파일을 Lightsail 서버로 전송하고, 서버에서 `screen` 세션을 생성해 `java -jar` 명령으로 백엔드를 실행한다.
+현재 CrabCycle은 Git/GitHub를 사용해 소스 코드를 관리하지만, 서버 배포는 GitHub Actions, Jenkins, Docker 기반 자동 CI/CD가 아니다. 개발자는 로컬 환경에서 Gradle clean build로 Spring Boot JAR 파일을 생성한 뒤, 생성된 JAR 파일을 Lightsail 서버로 전송하고, 서버에서 `screen` 세션을 생성해 `java -jar` 명령으로 백엔드를 실행한다.
 
 ### 13.6 Lightsail 방화벽 및 노출 포트
 
@@ -650,7 +652,7 @@ AI Worker는 `0.0.0.0:9000`으로 실행 중이고 서버 내부 UFW가 inactive
 
 ## 14. Raspberry Pi 운영 추가 확인
 
-이번 사용자 제공 출력으로 Raspberry Pi의 GreenLink 운영 상태는 대부분 확정됐다. 실제 외부 카메라 도메인, Cloudflare tunnel 이름, tunnel 라우팅 설정 값은 문서에 쓰지 않는다.
+이번 사용자 제공 출력으로 Raspberry Pi의 CrabCycle 운영 상태는 대부분 확정됐다. 실제 외부 카메라 도메인, Cloudflare tunnel 이름, tunnel 라우팅 설정 값은 문서에 쓰지 않는다.
 
 ### 14.1 Pi systemd 서비스
 
@@ -668,7 +670,7 @@ AI Worker는 `0.0.0.0:9000`으로 실행 중이고 서버 내부 UFW가 inactive
 | command 로그 파일 | `command.log`, `command_error.log` |
 | stream 로그 파일 | `stream.log`, `stream_error.log` |
 
-라즈베리파이에는 GreenLink 관련 systemd 서비스로 `greenlink-command.service`와 `greenlink-stream.service`가 등록되어 있으며, 두 서비스 모두 enabled 및 active running 상태다. 따라서 Pi 재부팅 후 자동 실행된다. `greenlink-command.service`는 `command_worker.py`를 실행하고, `greenlink-stream.service`는 `stream_server.py`를 실행한다.
+라즈베리파이에는 CrabCycle 관련 systemd 서비스로 `greenlink-command.service`와 `greenlink-stream.service`가 등록되어 있으며, 두 서비스 모두 enabled 및 active running 상태다. 따라서 Pi 재부팅 후 자동 실행된다. `greenlink-command.service`는 `command_worker.py`를 실행하고, `greenlink-stream.service`는 `stream_server.py`를 실행한다.
 
 두 서비스 모두 `greenlink` 사용자 권한으로 `/home/greenlink/greenlink` 경로에서 실행되며, `Restart=always`와 `RestartSec=5` 설정을 통해 프로세스 종료 시 5초 후 자동 재시작된다. command worker 로그는 `command.log`/`command_error.log`, stream server 로그는 `stream.log`/`stream_error.log`로 분리된다.
 

@@ -1,7 +1,9 @@
-# GreenLink 하드웨어 연결 가이드 (재배기 1대 = 식물 1개)
+# CrabCycle 하드웨어 연결 가이드 (재배기 1대 = 식물 1개)
+
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
 
 이 문서는 실제 재배기를 처음부터 연결하는 순서를 설명합니다. 다루는 범위는 몇 번 핀에 무엇을 꽂는지, 어떤 순서로 켜고 점검하는지입니다.
-핀 번호와 동작 방식은 저장소 코드 기준입니다(`greenlink_pi/config.py`, `greenlink_esp/src/main.cpp`).
+핀 번호와 동작 방식은 저장소 코드 기준입니다(`crabcycle_pi/config.py`, `crabcycle_esp/src/main.cpp`).
 
 > **안전 원칙**
 > - 배선은 **모든 전원을 뽑은 상태**에서만 합니다(Pi 전원, 펌프·LED 어댑터, ESP32 USB 모두).
@@ -81,7 +83,7 @@ Pi 4를 위에서 보고 **USB·이더넷 포트가 오른쪽**, 40핀 헤더가
    python3 scripts/setup_iot.py --user-plant-id <userPlantId>
    ```
    - 재배 공간 `greenlink-grower-1`, 장치 `greenlink-pi`와 `greenlink-esp`, 펌프 채널(GPIO 22, 릴레이 1번)을 등록합니다.
-   - `greenlink_pi/greenlink.env`와 `greenlink_esp/secrets.ini`를 만듭니다. 두 파일 모두 커밋하면 안 됩니다.
+   - `crabcycle_pi/greenlink.env`와 `crabcycle_esp/secrets.ini`를 만듭니다. 두 파일 모두 커밋하면 안 됩니다.
 4. 이후 앱에서 식물을 **수확하고 새 씨앗을 심으면** 서버가 재배기(ESP 센서·펌프·사진·자동화 설정)를 새 식물로 자동으로 옮깁니다. 배선이나 설정 파일은 다시 만들 필요가 없습니다.
 
 ---
@@ -121,7 +123,7 @@ echo 'gpio=22,27=op,dh' | sudo tee -a /boot/firmware/config.txt
 sudo reboot
 ```
 - `op` = 출력, `dh` = HIGH로 구동
-- High 트리거 릴레이를 쓰면 `dh` 대신 `dl`로 바꾸고, `greenlink_pi/config.py`의 `RELAY_ACTIVE_HIGH = True`로 바꿉니다.
+- High 트리거 릴레이를 쓰면 `dh` 대신 `dl`로 바꾸고, `crabcycle_pi/config.py`의 `RELAY_ACTIVE_HIGH = True`로 바꿉니다.
 
 ---
 
@@ -186,7 +188,7 @@ JD-VCC 점퍼가 있는 2채널 모듈 기준입니다. **노란 점퍼(JD-VCC�
 3. 걸쇠를 눌러 잠급니다.
 4. 카메라를 재배기 위에 식물 전체가 보이게 고정합니다.
    - 코드는 `ROTATE_180 = True`(거꾸로 단 카메라 기준)입니다.
-   - 화면이 뒤집혀 나오면 `greenlink_pi/stream_server.py`의 `ROTATE_180`을 `False`로 바꿉니다.
+   - 화면이 뒤집혀 나오면 `crabcycle_pi/stream_server.py`의 `ROTATE_180`을 `False`로 바꿉니다.
 
 ### 4-6. 펌프와 LED (부하 쪽) — 5·6단계 점검 후 연결 권장
 릴레이 각 채널의 출력 단자는 **COM**(공통), **NO**(평상시 열림), **NC**(평상시 닫힘) 세 개입니다. **반드시 NO를 씁니다.** 그래야 Pi가 꺼지거나 신호가 끊겼을 때 펌프와 LED가 꺼진 상태로 남습니다.
@@ -216,7 +218,7 @@ DC 어댑터 (−) ─────────────────── LED
 
 맥에서 저장소 루트 기준으로 코드를 Pi로 복사합니다.
 ```bash
-rsync -av --exclude tests --exclude __pycache__ greenlink_pi/ greenlink@greenlink-pi.local:/home/greenlink/greenlink/
+rsync -av --exclude tests --exclude __pycache__ crabcycle_pi/ greenlink@greenlink-pi.local:/home/greenlink/greenlink/
 ```
 
 Pi에서 실행합니다.
@@ -306,10 +308,10 @@ sudo cloudflared service install
 센서를 흙에 꽂을 때는 기판의 **흰 선(표시선)까지만** 넣습니다. 그 위의 전자부품 부분이 젖으면 고장 납니다.
 
 ### 7-2. 보정값 측정 (DRY_RAW / WET_RAW)
-1. `greenlink_esp/secrets.ini`(setup_iot.py가 생성)에 Wi-Fi SSID와 비밀번호를 채웁니다.
+1. `crabcycle_esp/secrets.ini`(setup_iot.py가 생성)에 Wi-Fi SSID와 비밀번호를 채웁니다.
 2. 처음에는 보정값을 임시값 그대로(`DRY_RAW=1700`, `WET_RAW=1300`) 두고 업로드합니다.
    ```bash
-   cd greenlink_esp
+   cd crabcycle_esp
    pio run -t upload
    pio device monitor        # 115200
    ```

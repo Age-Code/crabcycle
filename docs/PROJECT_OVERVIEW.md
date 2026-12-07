@@ -1,4 +1,6 @@
-# GreenLink 프로젝트 전체 코드 분석
+# CrabCycle 프로젝트 전체 코드 분석
+
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
 
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
@@ -6,7 +8,7 @@
 
 ## 문서 범위와 확인 기준
 
-이 문서는 루트에 배치된 `greenlink_back`, `greenlink_front`, `greenlink_esp`, `greenlink_pi`, `greenlink_ubuntu` 소스 코드를 직접 확인해 시스템 간 연결을 정리한 문서다. 문서에서 말하는 연결은 코드의 HTTP 요청, DTO, GPIO/센서 접근, 이미지 처리 호출로 확인된 것만 포함한다.
+이 문서는 루트에 배치된 `crabcycle_back`, `crabcycle_front`, `crabcycle_esp`, `crabcycle_pi`, `greenlink_ubuntu` 소스 코드를 직접 확인해 시스템 간 연결을 정리한 문서다. 문서에서 말하는 연결은 코드의 HTTP 요청, DTO, GPIO/센서 접근, 이미지 처리 호출로 확인된 것만 포함한다.
 
 민감 정보는 값 자체를 기록하지 않는다. 실제 소스에는 JWT secret, Wi-Fi 자격 정보, 장치 키, 서버 주소, 소셜 로그인 SDK/클라이언트 설정과 같은 값이 존재하므로 운영 전 반드시 외부 설정으로 이동해야 한다.
 
@@ -21,25 +23,25 @@
 
 ## 프로젝트 목적
 
-GreenLink는 사용자가 앱에서 식물을 심고 성장 상태를 확인하며, 실제 재배 장치에서 수집되는 환경/토양수분 데이터와 사진을 바탕으로 급수·조명 제어 및 AI 이미지 결과를 이용하는 서비스다.
+CrabCycle은 사용자가 앱에서 식물을 심고 성장 상태를 확인하며, 실제 재배 장치에서 수집되는 환경/토양수분 데이터와 사진을 바탕으로 급수·조명 제어 및 AI 이미지 결과를 이용하는 서비스다.
 
 코드로 확인되는 기능은 다음과 같다.
 
 | 영역 | 코드상 역할 | 핵심 통신/저장 |
 | --- | --- | --- |
-| `greenlink_front` | 로그인, 식물/인벤토리/도감/퀘스트/IoT/자동화 UI | HTTPS REST, 공개 MJPEG stream |
-| `greenlink_back` | 비즈니스 API, 인증, JPA 저장, 자동화 판단, 관리자 화면 | Spring MVC, MySQL/JPA, S3, JWT |
-| `greenlink_esp` | 개별 식물의 토양수분 측정 및 업로드 | ADC, Wi-Fi HTTP POST |
-| `greenlink_pi` | 공간 환경 측정, 카메라/MJPEG, 사진 업로드, 릴레이 명령 수행, AI 호출 | GPIO/I2C/DHT/Picamera2, HTTP |
+| `crabcycle_front` | 로그인, 식물/인벤토리/도감/퀘스트/IoT/자동화 UI | HTTPS REST, 공개 MJPEG stream |
+| `crabcycle_back` | 비즈니스 API, 인증, JPA 저장, 자동화 판단, 관리자 화면 | Spring MVC, MySQL/JPA, S3, JWT |
+| `crabcycle_esp` | 개별 식물의 토양수분 측정 및 업로드 | ADC, Wi-Fi HTTP POST |
+| `crabcycle_pi` | 공간 환경 측정, 카메라/MJPEG, 사진 업로드, 릴레이 명령 수행, AI 호출 | GPIO/I2C/DHT/Picamera2, HTTP |
 | `greenlink_ubuntu` | 원본 사진을 AI 스타일 이미지로 처리하고 결과를 S3/백엔드에 반영 | FastAPI, OpenAI Images, rembg, S3, HTTP callback |
 
 ## 전체 폴더 구조
 
-생성물, 외부 의존성, 이미지 결과물, IDE/Git 메타데이터는 상세 파일 나열에서 제외했다. 삭제 완료된 파일인 `greenlink_pi/camera_snapshot_main.py`, `greenlink_ubuntu/compose_pot.py`, `greenlink_ubuntu/alpha_composite.py`, `greenlink_ubuntu/ai_background_remove.py`, `greenlink_ubuntu/pot_base.png`, `greenlink_front/lib/widgets/debug_panel.dart`도 파일 목록에서 제외했다.
+생성물, 외부 의존성, 이미지 결과물, IDE/Git 메타데이터는 상세 파일 나열에서 제외했다. 삭제 완료된 파일인 `crabcycle_pi/camera_snapshot_main.py`, `greenlink_ubuntu/compose_pot.py`, `greenlink_ubuntu/alpha_composite.py`, `greenlink_ubuntu/ai_background_remove.py`, `greenlink_ubuntu/pot_base.png`, `crabcycle_front/lib/widgets/debug_panel.dart`도 파일 목록에서 제외했다.
 
 ```text
 greenlink/
-├── greenlink_back/
+├── crabcycle_back/
 │   ├── build.gradle
 │   ├── gradlew, gradlew.bat
 │   ├── gradle/wrapper/
@@ -58,7 +60,7 @@ greenlink/
 │       │   ├── templates/
 │       │   └── static/                 # 관리자 테마 자산 다수
 │       └── test/
-├── greenlink_front/
+├── crabcycle_front/
 │   ├── pubspec.yaml
 │   ├── lib/
 │   │   ├── main.dart
@@ -70,10 +72,10 @@ greenlink/
 │   │   └── theme/
 │   ├── test/
 │   └── android/, ios/, macos/, linux/, windows/
-├── greenlink_esp/
+├── crabcycle_esp/
 │   ├── platformio.ini
 │   └── src/main.cpp
-├── greenlink_pi/
+├── crabcycle_pi/
 │   ├── config.py
 │   ├── sensor_*.py, camera_*.py, stream_*.py
 │   ├── uploader.py, ai_trigger.py, api_client.py
@@ -96,15 +98,15 @@ greenlink/
 
 | 파일 경로 | 역할 | 중요도 | 연결되는 파일/기능 |
 | --- | --- | --- | --- |
-| `greenlink_back/src/main/java/.../controller/IotDeviceController.java` | ESP/Pi 수집·사진·명령 상태 API 수신 | 높음 | Pi/ESP, `IotDeviceDataService`, `IotCommandService` |
-| `greenlink_back/src/main/java/.../service/AutomationService.java` | 센서 저장 직후 자동 급수/조명 명령 판단 | 높음 | 센서 엔티티, `DeviceCommand`, Pi worker |
-| `greenlink_back/src/main/java/.../controller/IotAppController.java` | 앱용 IoT 조회 및 수동 제어 요청 | 높음 | Flutter `IotService`, `IotAppService` |
-| `greenlink_front/lib/core/network/api_client.dart` | 앱 REST 요청/JWT 헤더 공통 처리 | 높음 | 모든 Flutter service |
-| `greenlink_front/lib/screens/user_plant/user_plant_detail_page.dart` | 식물 상태, AI 이미지, IoT/자동화 진입 화면 | 높음 | `IotService`, `AutomationSection` |
-| `greenlink_esp/src/main.cpp` | 토양수분 ADC 측정, 퍼센트 보정, 백엔드 업로드 | 높음 | 백엔드 ESP API |
-| `greenlink_pi/command_worker.py` | 서버 명령 polling 후 펌프/LED/센서 갱신 실행 | 높음 | `relay_control.py`, 백엔드 명령 API |
-| `greenlink_pi/water_duration.py` | WATER 누락 기본값과 허용 범위(0초 초과, 1초 이하)를 fail-closed로 검증 | 높음 | `command_worker.py`, Backend `DeviceCommand` |
-| `greenlink_pi/uploader.py` | 사진 업로드 후 AI worker 트리거 | 높음 | 백엔드 사진 API, Ubuntu API |
+| `crabcycle_back/src/main/java/.../controller/IotDeviceController.java` | ESP/Pi 수집·사진·명령 상태 API 수신 | 높음 | Pi/ESP, `IotDeviceDataService`, `IotCommandService` |
+| `crabcycle_back/src/main/java/.../service/AutomationService.java` | 센서 저장 직후 자동 급수/조명 명령 판단 | 높음 | 센서 엔티티, `DeviceCommand`, Pi worker |
+| `crabcycle_back/src/main/java/.../controller/IotAppController.java` | 앱용 IoT 조회 및 수동 제어 요청 | 높음 | Flutter `IotService`, `IotAppService` |
+| `crabcycle_front/lib/core/network/api_client.dart` | 앱 REST 요청/JWT 헤더 공통 처리 | 높음 | 모든 Flutter service |
+| `crabcycle_front/lib/screens/user_plant/user_plant_detail_page.dart` | 식물 상태, AI 이미지, IoT/자동화 진입 화면 | 높음 | `IotService`, `AutomationSection` |
+| `crabcycle_esp/src/main.cpp` | 토양수분 ADC 측정, 퍼센트 보정, 백엔드 업로드 | 높음 | 백엔드 ESP API |
+| `crabcycle_pi/command_worker.py` | 서버 명령 polling 후 펌프/LED/센서 갱신 실행 | 높음 | `relay_control.py`, 백엔드 명령 API |
+| `crabcycle_pi/water_duration.py` | WATER 누락 기본값과 허용 범위(0초 초과, 1초 이하)를 fail-closed로 검증 | 높음 | `command_worker.py`, Backend `DeviceCommand` |
+| `crabcycle_pi/uploader.py` | 사진 업로드 후 AI worker 트리거 | 높음 | 백엔드 사진 API, Ubuntu API |
 | `greenlink_ubuntu/ai_worker_api.py` | 비동기 AI 처리 요청 API | 높음 | Pi `ai_trigger.py`, `process_one.py` |
 | `greenlink_ubuntu/process_one.py` | 다운로드, 배경/화분 제거, AI 변환, S3 업로드, 결과 callback 오케스트레이션 | 높음 | OpenAI/S3/백엔드 |
 | `greenlink_ubuntu/s3_client.py` | 설정된 S3 원본 URL/key 검증과 `GetObject` streaming 다운로드, AI 결과 업로드 | 높음 | Backend 원본 URL, S3 |
@@ -203,7 +205,7 @@ ESP가 Pi를 거쳐 전송된다는 코드는 확인되지 않았다. ESP 펌웨
 
 ### `IotDeviceDataService.saveEspSoilMoisture` / `saveRaspberryEnvironment`
 
-* 위치: `greenlink_back/src/main/java/com/greenlink/greenlink/service/IotDeviceDataService.java`
+* 위치: `crabcycle_back/src/main/java/com/greenlink/greenlink/service/IotDeviceDataService.java`
 * 역할: 장치 키로 기기 유형을 검증하고 센서 데이터를 저장한 뒤 자동화 평가를 호출한다.
 * 호출되는 시점: ESP 또는 Pi HTTP 업로드 수신 시.
 * 매개변수: 장치 키 문자열, 해당 요청 DTO.
@@ -216,7 +218,7 @@ ESP가 Pi를 거쳐 전송된다는 코드는 확인되지 않았다. ESP 펌웨
 
 ### `camera_main.main` -> `upload_image` -> `trigger_ai_worker`
 
-* 위치: `greenlink_pi/camera_main.py`, `greenlink_pi/uploader.py`, `greenlink_pi/ai_trigger.py`
+* 위치: `crabcycle_pi/camera_main.py`, `crabcycle_pi/uploader.py`, `crabcycle_pi/ai_trigger.py`
 * 역할: 동일 프레임을 식물별 이미지로 만들고 저장/AI 처리를 시작한다.
 * 호출되는 시점: `run_camera.sh` 또는 직접 실행 시.
 * 매개변수: 설정에 정의된 스트림 URL, crop 비율, userPlant ID.
@@ -241,7 +243,7 @@ ESP가 Pi를 거쳐 전송된다는 코드는 확인되지 않았다. ESP 펌웨
 코드상 확인되는 전제와 실행 순서는 다음과 같다.
 
 1. 백엔드가 사용할 DB, `S3_BUCKET`, `AWS_REGION`, OAuth 설정, 강한 JWT secret을 외부 설정으로 제공하고 실행 환경의 AWS 기본 credential provider chain에 최소 권한 identity를 연결한다. DB 연결 세부 설정 파일은 저장소에서 확인되지 않는다.
-2. `greenlink_back`에서 JDK 17과 Gradle wrapper로 Spring Boot JAR를 빌드해 실행한다. 저장소에는 Backend systemd unit이 없으며, 마지막 운영 확인 기록은 서버 `screen` 세션에서 수동 `java -jar` 실행이다.
+2. `crabcycle_back`에서 JDK 17과 Gradle wrapper로 Spring Boot JAR를 빌드해 실행한다. 저장소에는 Backend systemd unit이 없으며, 마지막 운영 확인 기록은 서버 `screen` 세션에서 수동 `java -jar` 실행이다.
 3. 관리자/인증 API를 이용해 기준 데이터, 사용자 식물, 재배 공간, Pi/ESP 기기 및 펌프 채널 연결을 준비한다.
 4. Pi 서버 환경에 Python 가상환경과 센서/카메라/GPIO 의존성을 설치하고, `stream_server.py`, `command_worker.py`, 주기 센서/카메라 스크립트를 실행한다.
 5. ESP32 펌웨어의 비밀·endpoint를 안전하게 주입하도록 수정/설정한 뒤 PlatformIO로 업로드한다.
@@ -336,7 +338,7 @@ Backend AWS SDK와 Worker boto3 모두 코드에 access key를 직접 넘기지 
 
 ## 정리 요약
 
-GreenLink는 Flutter 앱, Spring Boot/JPA API, ESP32 센서, Raspberry Pi 카메라·릴레이 게이트웨이, Ubuntu AI Worker가 HTTP 중심으로 연결된 식물 관리 시스템이다. 센서 저장과 자동화 명령, 사진 업로드와 AI 이미지 반환 경로는 코드로 확인된다. GAP-01/02/04/05/07의 기존 계약 문제는 해소됐고 GAP-03은 수동 급수까지 명확히 반영된 부분 해소 상태다. 실제 배포 전에는 비밀 외부화, 자동 safety 조건 정리, GAP-06 관리자 JWT cookie 정책, AI `/process` 인증, Worker의 live AWS 권한과 private 이미지 전달 방식 확인, 펌프 물리 보정이 남아 있다.
+CrabCycle은 Flutter 앱, Spring Boot/JPA API, ESP32 센서, Raspberry Pi 카메라·릴레이 게이트웨이, Ubuntu AI Worker가 HTTP 중심으로 연결된 식물 관리 시스템이다. 센서 저장과 자동화 명령, 사진 업로드와 AI 이미지 반환 경로는 코드로 확인된다. GAP-01/02/04/05/07의 기존 계약 문제는 해소됐고 GAP-03은 수동 급수까지 명확히 반영된 부분 해소 상태다. 실제 배포 전에는 비밀 외부화, 자동 safety 조건 정리, GAP-06 관리자 JWT cookie 정책, AI `/process` 인증, Worker의 live AWS 권한과 private 이미지 전달 방식 확인, 펌프 물리 보정이 남아 있다.
 
 ## 추가로 확인하면 좋은 점
 

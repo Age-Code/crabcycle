@@ -1,4 +1,6 @@
-# GreenLink 신규 인프라 구축·운영 가이드
+# CrabCycle 신규 인프라 구축·운영 가이드
+
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
 
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
@@ -243,8 +245,8 @@ camera.<YOUR_DOMAIN>    인증/VPN 설계가 끝난 경우에만
 | Google mobile client ID | `<GOOGLE_MOBILE_CLIENT_ID>` | Google Cloud | Flutter |
 | Google server client ID | `<GOOGLE_SERVER_CLIENT_ID>` | Google Cloud | Flutter와 Backend |
 | Google server secret | `<GOOGLE_SERVER_CLIENT_SECRET>` | Google Cloud | Backend만 |
-| Pi device key | `<PI_DEVICE_KEY>` | GreenLink operator | DB와 Pi |
-| ESP device key | `<ESP_DEVICE_KEY_n>` | GreenLink operator | DB와 각 ESP |
+| Pi device key | `<PI_DEVICE_KEY>` | CrabCycle operator | DB와 Pi |
+| ESP device key | `<ESP_DEVICE_KEY_n>` | CrabCycle operator | DB와 각 ESP |
 | Android application ID | `<ANDROID_APPLICATION_ID>` | App owner | Android/Kakao/Google/store |
 | iOS bundle ID | `<IOS_BUNDLE_ID>` | App owner | Apple/Kakao/Google |
 
@@ -1112,7 +1114,7 @@ Spring Boot의 정확한 mapping 규칙은 [Externalized Configuration](https://
 production server에서 임의로 `git pull`해 빌드하지 않는 방식을 권장한다.
 
 ```bash
-cd greenlink_back
+cd crabcycle_back
 ./gradlew clean test bootJar
 sha256sum build/libs/greenlink-0.0.1-SNAPSHOT.jar
 ```
@@ -1881,7 +1883,7 @@ Google은 server auth code를 HTTPS POST로 Backend에 보내고 Backend가 toke
 ### Flutter 검증
 
 ```bash
-cd greenlink_front
+cd crabcycle_front
 flutter doctor -v
 flutter pub get
 flutter analyze
@@ -2144,7 +2146,7 @@ cd /home/greenlink/greenlink
 ### 개발 환경
 
 ```bash
-cd greenlink_esp
+cd crabcycle_esp
 pio run
 pio run -t upload
 pio device monitor
@@ -2410,7 +2412,7 @@ X-DEVICE-KEY: <PI_DEVICE_KEY>
 Backend:
 
 ```bash
-cd greenlink_back
+cd crabcycle_back
 ./gradlew test bootJar
 ```
 
@@ -2424,14 +2426,14 @@ python3 -m unittest discover -s tests -v
 Pi:
 
 ```bash
-cd greenlink_pi
+cd crabcycle_pi
 python3 -m unittest discover -s tests -v
 ```
 
 Flutter:
 
 ```bash
-cd greenlink_front
+cd crabcycle_front
 flutter analyze
 flutter test
 ```
@@ -2439,7 +2441,7 @@ flutter test
 ESP:
 
 ```bash
-cd greenlink_esp
+cd crabcycle_esp
 pio run
 ```
 

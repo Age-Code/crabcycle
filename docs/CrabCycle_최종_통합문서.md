@@ -1,4 +1,6 @@
-# GreenLink 프로젝트 최신 통합 문서 (정합성 검증·최신화 최종본)
+# CrabCycle 프로젝트 최신 통합 문서 (정합성 검증·최신화 최종본)
+
+> 이 문서의 플랫폼은 2026년 봄학기 캡스톤 디자인 프로젝트 **GreenLink**의 코드를 기반으로 합니다. 코드 식별자(패키지 `com.greenlink`, 환경변수 `GREENLINK_*`, 서비스 이름, 운영 주소, 앱 화면의 표기)는 기반 코드의 이름을 그대로 쓰며, 문서 속 코드 인용도 원문 그대로입니다.
 
 > **2026-11 변경**: AI 이미지 변환(OpenAI + rembg, Ubuntu AI Worker, `/api/ai/**`, `AiPlantImage`)과 AWS S3 저장은 제거되었습니다. 현재는 Raspberry Pi가 매일 09:00 실시간 영상에서 한 장을 캡처해 업로드하고, 백엔드가 서버 디스크(Docker 볼륨)에 저장해 `/images/**`로 제공하며 앱 썸네일로 씁니다. 재배기 1대 = 식물 1개 구성입니다. 아래 본문의 AI/S3 관련 내용은 이전 구성 기록입니다.
 
@@ -93,7 +95,7 @@ Flutter ──직접 MJPEG GET──► Pi Flask stream server(0.0.0.0:8000)
 
 ### A.1 프로젝트 개요
 
-- **공식명**: GreenLink (판넬 표기 GREEN-LINK)
+- **공식명**: CrabCycle (판넬 표기 GREEN-LINK)
 - **부제**: "앱 속 반려식물과 현실 식물을 연결하는 IoT 기반 식물 성장 서비스"
 - **팀원**: 안광은, 김민제 / **지도교수**: 김세진 / **참여기업**: 필로
 - **이벤트**: 2026년 봄학기 캡스톤 축제 [캡스톤 디자인2]
@@ -104,7 +106,7 @@ Flutter ──직접 MJPEG GET──► Pi Flask stream server(0.0.0.0:8000)
 
 `PROJECT_OVERVIEW.md` "프로젝트 목적":
 
-> GreenLink는 사용자가 앱에서 식물을 심고 성장 상태를 확인하며, 실제 재배 장치에서 수집되는 환경/토양수분 데이터와 사진을 바탕으로 급수·조명 제어 및 AI 이미지 결과를 이용하는 서비스다.
+> CrabCycle은 사용자가 앱에서 식물을 심고 성장 상태를 확인하며, 실제 재배 장치에서 수집되는 환경/토양수분 데이터와 사진을 바탕으로 급수·조명 제어 및 AI 이미지 결과를 이용하는 서비스다.
 
 `FUNCTIONAL_SPECIFICATION.md` "2. 시스템 목적" 핵심:
 
@@ -183,10 +185,10 @@ Flutter ──직접 MJPEG GET──► Pi Flask stream server(0.0.0.0:8000)
 
 | 영역 | 역할 | 핵심 통신/저장 |
 | --- | --- | --- |
-| `greenlink_front` | 로그인, 식물/인벤토리/도감/퀘스트/IoT/자동화 UI | HTTPS REST, 공개 MJPEG stream |
-| `greenlink_back` | 비즈니스 API, 인증, JPA 저장, 자동화 판단, 관리자 화면 | Spring MVC, MySQL/JPA, S3, JWT |
-| `greenlink_esp` | 개별 식물 토양수분 측정·업로드 | ADC, Wi-Fi HTTP POST |
-| `greenlink_pi` | 환경 측정, 카메라/MJPEG, 사진 업로드, 릴레이 명령 수행, AI 호출 | GPIO/I2C/DHT/Picamera2, HTTP |
+| `crabcycle_front` | 로그인, 식물/인벤토리/도감/퀘스트/IoT/자동화 UI | HTTPS REST, 공개 MJPEG stream |
+| `crabcycle_back` | 비즈니스 API, 인증, JPA 저장, 자동화 판단, 관리자 화면 | Spring MVC, MySQL/JPA, S3, JWT |
+| `crabcycle_esp` | 개별 식물 토양수분 측정·업로드 | ADC, Wi-Fi HTTP POST |
+| `crabcycle_pi` | 환경 측정, 카메라/MJPEG, 사진 업로드, 릴레이 명령 수행, AI 호출 | GPIO/I2C/DHT/Picamera2, HTTP |
 | `greenlink_ubuntu` | 원본 사진 AI 스타일 변환 + S3/백엔드 반영 | FastAPI, OpenAI Images, rembg, S3, HTTP callback |
 
 ### A.8 백엔드 구조
@@ -199,7 +201,7 @@ Flutter ──직접 MJPEG GET──► Pi Flask stream server(0.0.0.0:8000)
 - **화면**: Thymeleaf 관리자 템플릿
 
 ```text
-greenlink_back/src/main/java/com/greenlink/greenlink/
+crabcycle_back/src/main/java/com/greenlink/greenlink/
 ├── GreenlinkApplication.java
 ├── common/      # ApiResponse, BaseEntity, GlobalExceptionHandler
 ├── config/      # S3Config, SecurityConfig
@@ -226,7 +228,7 @@ greenlink_back/src/main/java/com/greenlink/greenlink/
 - 테스트: `iot_water_shortage_test.dart` 8개 + `api_contract_model_test.dart` 5개 = 13개. 현재 검증 환경에 Flutter/Dart SDK가 없어 이번 실행은 미수행
 
 ```text
-greenlink_front/lib/
+crabcycle_front/lib/
 ├── main.dart
 ├── core/{config/camera_config.dart, constants/{api_paths, stream_urls, iot_thresholds}.dart,
 │         network/{api_client, api_response, token_storage}.dart, utils/, widgets/}
@@ -301,7 +303,7 @@ greenlink_front/lib/
 >
 > 원본 다운로드는 임의 HTTP 요청이 아니다. URL/key 또는 S3 metadata/stream 검증 실패 시 OpenAI 처리 전에 중단하며 부분 파일을 남기지 않는다.
 
-### A.13 Ubuntu GreenLink AI 서버 구조
+### A.13 Ubuntu CrabCycle AI 서버 구조
 
 - 실행: `greenlink-ai.service` (systemd), `uvicorn ai_worker_api:app --host 0.0.0.0 --port 9000` (HTTP)
 - `/health` 정상, `/` route 없음(404 정상)
@@ -325,9 +327,9 @@ greenlink_front/lib/
 
 | 영역 | 명령 |
 | --- | --- |
-| Backend | `cd greenlink_back && ./gradlew bootRun` / `./gradlew test` / `./gradlew bootJar` (마지막 운영 확인: `screen`에서 `java -jar <jar>`) |
-| Frontend | `cd greenlink_front && flutter pub get && flutter run` / `flutter test` / `flutter build <platform>` |
-| ESP | `cd greenlink_esp && pio run && pio run -t upload && pio device monitor` |
+| Backend | `cd crabcycle_back && ./gradlew bootRun` / `./gradlew test` / `./gradlew bootJar` (마지막 운영 확인: `screen`에서 `java -jar <jar>`) |
+| Frontend | `cd crabcycle_front && flutter pub get && flutter run` / `flutter test` / `flutter build <platform>` |
+| ESP | `cd crabcycle_esp && pio run && pio run -t upload && pio device monitor` |
 | Pi 센서(1회) | `python sensor_main.py` (운영: cron `run_sensor.sh` 10분) |
 | Pi 명령 워커 | `python command_worker.py` (운영: `greenlink-command.service`) |
 | Pi 스트림 | `python stream_server.py` (운영: `greenlink-stream.service`, 0.0.0.0:8000) |
@@ -885,7 +887,7 @@ automationLogId(PK), userPlantId(FK), automationType, triggerSensorType, trigger
 - ESP: GPIO34 ADC, 10분 주기, POST soil-moisture, 펌프 제어 없음
 - root crontab 없음
 
-### G.5 Ubuntu GreenLink AI
+### G.5 Ubuntu CrabCycle AI
 - 실행: greenlink-ai.service, uvicorn 0.0.0.0:9000(HTTP)
 - 모델: `gpt-image-1.5` images.edit
 - 호출 인자: image=[전처리,style], prompt=PROMPT, input_fidelity="high". **background/output_format 없음**
